@@ -8,6 +8,11 @@ import matplotlib.pyplot as plt
 from matplotlib.collections import LineCollection, PolyCollection
 from matplotlib.colors import LogNorm
 
+try:
+    from src.utils.plot_style import apply_publication_style, save_publication_figure
+except ImportError:
+    from utils.plot_style import apply_publication_style, save_publication_figure
+
 # Mapeamento oficial UF -> prefixo de 2 dígitos do código IBGE
 UF_TO_IBGE_PREFIX = {
     "RO": "11", "AC": "12", "AM": "13", "RR": "14", "PA": "15", "AP": "16", "TO": "17",
@@ -17,13 +22,11 @@ UF_TO_IBGE_PREFIX = {
 }
 
 
-def _save_figure(output_path: str):
-    """Cria a pasta de destino e salva a figura atual em alta resolução."""
-    out = Path(output_path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    plt.savefig(out, dpi=300, bbox_inches="tight")
-    plt.close()
-    print(f"[Visualization] Mapa salvo em: {out}")
+def _save_figure(fig: plt.Figure, output_path: str):
+    """Cria a pasta de destino e salva a figura atual em PDF vetorial e PNG 300 DPI."""
+    pdf_path, png_path = save_publication_figure(fig, output_path, dpi=300)
+    plt.close(fig)
+    print(f"[Visualization] Mapa salvo em: {png_path} e {pdf_path}")
 
 
 def _load_ibge_geojson(geojson_path: str = "data/raw/malhas_municipios_br.geojson") -> dict:
@@ -128,7 +131,7 @@ def _draw_choropleth(
         )
         ax.add_collection(col)
         cbar = fig.colorbar(col, ax=ax, fraction=0.035, pad=0.03)
-        cbar.set_label(cbar_label, fontsize=11)
+        cbar.set_label(cbar_label)
 
     ax.autoscale_view()
 
@@ -181,6 +184,7 @@ def _draw_graph_edges(ax, G: nx.Graph, is_large: bool):
 
 def plot_network_map(G: nx.Graph, output_path: str, title: str = "Topologia Waxman"):
     """Plota os vértices posicionados geograficamente e diferencia enlaces Waxman vs Fallback."""
+    apply_publication_style()
     fig, ax = plt.subplots(figsize=(12, 12))
 
     n_nos = G.number_of_nodes()
@@ -202,14 +206,14 @@ def plot_network_map(G: nx.Graph, output_path: str, title: str = "Topologia Waxm
         label=f"Torres ({n_nos:,})",
     )
 
-    ax.set_title(f"{title}\n({n_nos:,} nós | {G.number_of_edges():,} arestas)", fontsize=14, pad=12)
+    ax.set_title(f"{title}\n({n_nos:,} nós | {G.number_of_edges():,} arestas)", pad=12)
     ax.set_xlabel("Longitude")
     ax.set_ylabel("Latitude")
     ax.set_aspect("equal")
     ax.grid(True, linestyle="--", alpha=0.3)
     ax.legend(loc="upper right", markerscale=1 if not is_large else 5)
 
-    _save_figure(output_path)
+    _save_figure(fig, output_path)
 
 
 def plot_population_map(
@@ -219,6 +223,7 @@ def plot_population_map(
     title: str = "População por Município",
 ):
     """Plota o formato dos municípios coloridos pela sua população estimada (escala logarítmica)."""
+    apply_publication_style()
     fig, ax = plt.subplots(figsize=(12, 12))
 
     geojson = _load_ibge_geojson()
@@ -242,13 +247,13 @@ def plot_population_map(
     )
 
     n_mun = len(pop_by_cod)
-    ax.set_title(f"{title}\n({n_mun:,} municípios)", fontsize=14, pad=12)
+    ax.set_title(f"{title}\n({n_mun:,} municípios)", pad=12)
     ax.set_xlabel("Longitude")
     ax.set_ylabel("Latitude")
     ax.set_aspect("equal")
     ax.grid(True, linestyle="--", alpha=0.3)
 
-    _save_figure(output_path)
+    _save_figure(fig, output_path)
 
 
 def plot_demands_map(
@@ -259,6 +264,7 @@ def plot_demands_map(
     title: str = "Demanda por Município (Habitantes por Antena)",
 ):
     """Plota o formato dos municípios coloridos pela demanda (habitantes por antena)."""
+    apply_publication_style()
     fig, ax = plt.subplots(figsize=(12, 12))
 
     geojson = _load_ibge_geojson()
@@ -284,13 +290,13 @@ def plot_demands_map(
     )
 
     n_mun = len(demand_by_cod)
-    ax.set_title(f"{title}\n({n_mun:,} municípios | {len(df_stations):,} torres)", fontsize=14, pad=12)
+    ax.set_title(f"{title}\n({n_mun:,} municípios | {len(df_stations):,} torres)", pad=12)
     ax.set_xlabel("Longitude")
     ax.set_ylabel("Latitude")
     ax.set_aspect("equal")
     ax.grid(True, linestyle="--", alpha=0.3)
 
-    _save_figure(output_path)
+    _save_figure(fig, output_path)
 
 
 def plot_demands_and_connections_map(
@@ -302,6 +308,7 @@ def plot_demands_and_connections_map(
     title: str = "Topologia Waxman sobre Demanda por Município",
 ):
     """Combina o mapa coroplético de demandas por município ao fundo com as conexões e torres por cima."""
+    apply_publication_style()
     fig, ax = plt.subplots(figsize=(12, 12))
 
     geojson = _load_ibge_geojson()
@@ -348,7 +355,6 @@ def plot_demands_and_connections_map(
 
     ax.set_title(
         f"{title}\n({n_nos:,} nós | {G.number_of_edges():,} arestas)",
-        fontsize=14,
         pad=12,
     )
     ax.set_xlabel("Longitude")
@@ -357,7 +363,7 @@ def plot_demands_and_connections_map(
     ax.grid(True, linestyle="--", alpha=0.3)
     ax.legend(loc="upper right", markerscale=1 if not is_large else 5)
 
-    _save_figure(output_path)
+    _save_figure(fig, output_path)
 
 
 def generate_all_plots(
@@ -368,11 +374,12 @@ def generate_all_plots(
     scope_label: str,
     map_file: str | None = None,
 ):
-    """Gera os 4 mapas analíticos na pasta reports/."""
-    conexoes_path = map_file or f"reports/mapa_conexoes_{scope_tag}.png"
-    populacao_path = f"reports/mapa_populacao_{scope_tag}.png"
-    demandas_path = f"reports/mapa_demandas_{scope_tag}.png"
-    combinado_path = f"reports/mapa_conexoes_demandas_{scope_tag}.png"
+    """Gera os 4 mapas analíticos na pasta reports/<uf>/."""
+    report_dir = Path("reports") / scope_tag
+    conexoes_path = map_file or str(report_dir / f"mapa_conexoes_{scope_tag}.png")
+    populacao_path = str(report_dir / f"mapa_populacao_{scope_tag}.png")
+    demandas_path = str(report_dir / f"mapa_demandas_{scope_tag}.png")
+    combinado_path = str(report_dir / f"mapa_conexoes_demandas_{scope_tag}.png")
 
     uf_filter = scope_tag.upper()
 
