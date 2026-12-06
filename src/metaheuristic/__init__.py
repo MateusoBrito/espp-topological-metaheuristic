@@ -5,7 +5,7 @@ from src.metaheuristic.instance import (
     ProblemInstance,
     filter_candidates_by_centrality,
     generate_mock_instance,
-    load_sergipe_instance,
+    load_instance,
 )
 from src.metaheuristic.local_search import (
     LOCAL_SEARCH_STRATEGIES,
@@ -20,7 +20,7 @@ __all__ = [
     "evaluate",
     "km_to_rtt_ms",
     "weighted_average",
-    "load_sergipe_instance",
+    "load_instance",
     "generate_mock_instance",
     "filter_candidates_by_centrality",
     "construcao_gulosa_aleatoria",
