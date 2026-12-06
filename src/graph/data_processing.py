@@ -116,3 +116,35 @@ def export_distance_matrix(
     size_bytes = output_path.stat().st_size
     formatted_size = format_size(size_bytes)
     print(f"[Distance Matrix Export] Matriz de distâncias exportada para: {output_path} ocupando {formatted_size} ({size_bytes:,} bytes)")
+
+def export_instance_npz(
+    G: nx.Graph,
+    demands: np.ndarray,
+    df_centralidades: pd.DataFrame,
+    output_path: str = "data/processed/instance.npz",
+):
+    node_ids = np.array(list(G.nodes()), dtype=np.int32)
+    demands_aligned = np.array([demands[nid] for nid in node_ids], dtype=np.float64)
+
+    df_idx = df_centralidades.set_index("node_id")
+    degree = df_idx.loc[node_ids, "centralidade_grau"].to_numpy(dtype=np.float64)
+    closeness = df_idx.loc[node_ids, "centralidade_closeness"].to_numpy(dtype=np.float64)
+    betweenness = df_idx.loc[node_ids, "centralidade_betweeness"].to_numpy(dtype=np.float64)
+    eigenvector = df_idx.loc[node_ids, "centralidade_autovetor"].to_numpy(dtype=np.float64)
+
+    sparse_matrix = nx.to_scipy_sparse_array(G, weight="weight", dtype=np.float64)
+    dist_matrix = csgraph.shortest_path(csgraph=sparse_matrix, directed=False, method="D")
+
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(
+        output_path,
+        dist_matrix=dist_matrix.astype(np.float64),
+        demands=demands_aligned,
+        node_ids=node_ids,
+        degree=degree,
+        closeness=closeness,
+        betweenness=betweenness,
+        eigenvector=eigenvector,
+    )
+    print(f"[Instance Export] Instância completa salva em: {output_path} ({len(node_ids):,} nós)")
