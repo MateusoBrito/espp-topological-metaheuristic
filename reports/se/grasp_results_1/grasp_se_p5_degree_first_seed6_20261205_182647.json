@@ -1,0 +1,761 @@
+{
+  "run_id": "se_p5_degree_first_seed6_20261205_182647",
+  "timestamp": "2026-12-05T18:26:47",
+  "mode": "single",
+  "instance": {
+    "uf": "SE",
+    "name": "Instância (SE)",
+    "num_nodes": 747,
+    "num_candidates": 747,
+    "total_demand": 55520.01251792422
+  },
+  "config": {
+    "p": 5,
+    "load_factor": 1.0,
+    "tau": 0.2,
+    "capacity_q": 11104.002503584845,
+    "grasp_max": 50,
+    "alphas": [
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      0.5
+    ],
+    "local_search": "first",
+    "bias_metric": "degree",
+    "bias_exponent": 1.0,
+    "filter": "none",
+    "top_k": 50,
+    "seed": 6
+  },
+  "results": {
+    "best_cost_ms": 13072.73388398884,
+    "avg_latency_ms": 0.23545985116210855,
+    "avg_distance_km": 23.54598511621086,
+    "elapsed_seconds": 14.561572551727295,
+    "best_solution_indices": [
+      420,
+      81,
+      284,
+      705,
+      103
+    ],
+    "server_node_ids": [
+      420,
+      81,
+      284,
+      713,
+      103
+    ],
+    "final_alpha_probs": {
+      "0.05": 0.2,
+      "0.1": 0.2,
+      "0.2": 0.2,
+      "0.3": 0.2,
+      "0.5": 0.2
+    },
+    "iterations": [
+      {
+        "iteration": 1,
+        "alpha": 0.5,
+        "construction_cost_ms": 18057.94428848399,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          81,
+          284,
+          713,
+          103
+        ]
+      },
+      {
+        "iteration": 2,
+        "alpha": 0.1,
+        "construction_cost_ms": 13450.65342681425,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          713,
+          81,
+          103
+        ]
+      },
+      {
+        "iteration": 3,
+        "alpha": 0.5,
+        "construction_cost_ms": 18630.114549283437,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          713,
+          103,
+          420,
+          284,
+          81
+        ]
+      },
+      {
+        "iteration": 4,
+        "alpha": 0.05,
+        "construction_cost_ms": 13323.885340206038,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          713,
+          81,
+          284,
+          103
+        ]
+      },
+      {
+        "iteration": 5,
+        "alpha": 0.05,
+        "construction_cost_ms": 14644.050899176991,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          103,
+          284,
+          81,
+          713,
+          420
+        ]
+      },
+      {
+        "iteration": 6,
+        "alpha": 0.2,
+        "construction_cost_ms": 13602.62673515045,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          713,
+          81,
+          284,
+          103
+        ]
+      },
+      {
+        "iteration": 7,
+        "alpha": 0.1,
+        "construction_cost_ms": 13926.38570147249,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          713,
+          81,
+          103
+        ]
+      },
+      {
+        "iteration": 8,
+        "alpha": 0.1,
+        "construction_cost_ms": 13546.555861229392,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          713,
+          81,
+          284,
+          103
+        ]
+      },
+      {
+        "iteration": 9,
+        "alpha": 0.1,
+        "construction_cost_ms": 14582.34093073279,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          103,
+          284,
+          81,
+          713,
+          420
+        ]
+      },
+      {
+        "iteration": 10,
+        "alpha": 0.2,
+        "construction_cost_ms": 14126.659953027194,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          103,
+          81,
+          713
+        ]
+      },
+      {
+        "iteration": 11,
+        "alpha": 0.1,
+        "construction_cost_ms": 13655.047317612123,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          81,
+          713,
+          103
+        ]
+      },
+      {
+        "iteration": 12,
+        "alpha": 0.3,
+        "construction_cost_ms": 13706.01857083312,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          103,
+          81,
+          713
+        ]
+      },
+      {
+        "iteration": 13,
+        "alpha": 0.2,
+        "construction_cost_ms": 13778.82872187298,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          713,
+          81,
+          103
+        ]
+      },
+      {
+        "iteration": 14,
+        "alpha": 0.2,
+        "construction_cost_ms": 14554.38075021881,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          103,
+          81,
+          713
+        ]
+      },
+      {
+        "iteration": 15,
+        "alpha": 0.2,
+        "construction_cost_ms": 13494.985891523222,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          713,
+          81,
+          284,
+          103
+        ]
+      },
+      {
+        "iteration": 16,
+        "alpha": 0.5,
+        "construction_cost_ms": 15092.987346059566,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          284,
+          420,
+          103,
+          713,
+          81
+        ]
+      },
+      {
+        "iteration": 17,
+        "alpha": 0.5,
+        "construction_cost_ms": 14485.487226549978,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          103,
+          284,
+          81,
+          713
+        ]
+      },
+      {
+        "iteration": 18,
+        "alpha": 0.2,
+        "construction_cost_ms": 14257.941130531333,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          713,
+          81,
+          103
+        ]
+      },
+      {
+        "iteration": 19,
+        "alpha": 0.5,
+        "construction_cost_ms": 14085.564944546113,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          81,
+          713,
+          103
+        ]
+      },
+      {
+        "iteration": 20,
+        "alpha": 0.5,
+        "construction_cost_ms": 15290.593086933008,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          713,
+          103,
+          284,
+          81
+        ]
+      },
+      {
+        "iteration": 21,
+        "alpha": 0.05,
+        "construction_cost_ms": 13316.623877180275,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          713,
+          81,
+          284,
+          103
+        ]
+      },
+      {
+        "iteration": 22,
+        "alpha": 0.3,
+        "construction_cost_ms": 15814.767027550282,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          81,
+          713,
+          103
+        ]
+      },
+      {
+        "iteration": 23,
+        "alpha": 0.5,
+        "construction_cost_ms": 14118.31950748124,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          713,
+          103,
+          81
+        ]
+      },
+      {
+        "iteration": 24,
+        "alpha": 0.3,
+        "construction_cost_ms": 15726.574322997478,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          713,
+          284,
+          81,
+          103
+        ]
+      },
+      {
+        "iteration": 25,
+        "alpha": 0.3,
+        "construction_cost_ms": 13936.313542934218,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          284,
+          420,
+          713,
+          81,
+          103
+        ]
+      },
+      {
+        "iteration": 26,
+        "alpha": 0.2,
+        "construction_cost_ms": 13711.120466508013,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          81,
+          103,
+          713
+        ]
+      },
+      {
+        "iteration": 27,
+        "alpha": 0.05,
+        "construction_cost_ms": 14701.391791484235,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          103,
+          713,
+          81,
+          420,
+          284
+        ]
+      },
+      {
+        "iteration": 28,
+        "alpha": 0.5,
+        "construction_cost_ms": 16365.99720006943,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          103,
+          81,
+          713
+        ]
+      },
+      {
+        "iteration": 29,
+        "alpha": 0.2,
+        "construction_cost_ms": 13777.09487112211,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          713,
+          81,
+          284,
+          103
+        ]
+      },
+      {
+        "iteration": 30,
+        "alpha": 0.1,
+        "construction_cost_ms": 13685.566496362255,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          713,
+          81,
+          103
+        ]
+      },
+      {
+        "iteration": 31,
+        "alpha": 0.3,
+        "construction_cost_ms": 13894.634364962893,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          81,
+          103,
+          713
+        ]
+      },
+      {
+        "iteration": 32,
+        "alpha": 0.5,
+        "construction_cost_ms": 16283.411084438201,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          284,
+          103,
+          713,
+          81,
+          420
+        ]
+      },
+      {
+        "iteration": 33,
+        "alpha": 0.1,
+        "construction_cost_ms": 13421.671010359836,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          713,
+          81,
+          103
+        ]
+      },
+      {
+        "iteration": 34,
+        "alpha": 0.3,
+        "construction_cost_ms": 14118.06165588316,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          103,
+          81,
+          284,
+          713
+        ]
+      },
+      {
+        "iteration": 35,
+        "alpha": 0.2,
+        "construction_cost_ms": 15261.661335860554,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          103,
+          284,
+          713,
+          81,
+          420
+        ]
+      },
+      {
+        "iteration": 36,
+        "alpha": 0.3,
+        "construction_cost_ms": 14637.77616474921,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          103,
+          420,
+          81,
+          713,
+          284
+        ]
+      },
+      {
+        "iteration": 37,
+        "alpha": 0.5,
+        "construction_cost_ms": 16137.239545091197,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          81,
+          103,
+          284,
+          713
+        ]
+      },
+      {
+        "iteration": 38,
+        "alpha": 0.1,
+        "construction_cost_ms": 13776.247269877696,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          713,
+          81,
+          284,
+          103
+        ]
+      },
+      {
+        "iteration": 39,
+        "alpha": 0.1,
+        "construction_cost_ms": 14014.921213682388,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          81,
+          103,
+          713
+        ]
+      },
+      {
+        "iteration": 40,
+        "alpha": 0.2,
+        "construction_cost_ms": 14257.321064945918,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          713,
+          81,
+          284,
+          103
+        ]
+      },
+      {
+        "iteration": 41,
+        "alpha": 0.3,
+        "construction_cost_ms": 13773.007818435757,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          103,
+          81,
+          713
+        ]
+      },
+      {
+        "iteration": 42,
+        "alpha": 0.3,
+        "construction_cost_ms": 14509.428209357517,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          81,
+          713,
+          103
+        ]
+      },
+      {
+        "iteration": 43,
+        "alpha": 0.2,
+        "construction_cost_ms": 15338.051561313201,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          713,
+          420,
+          284,
+          81,
+          103
+        ]
+      },
+      {
+        "iteration": 44,
+        "alpha": 0.5,
+        "construction_cost_ms": 13449.049040978434,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          103,
+          81,
+          713
+        ]
+      },
+      {
+        "iteration": 45,
+        "alpha": 0.2,
+        "construction_cost_ms": 14366.851066351697,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          103,
+          81,
+          713
+        ]
+      },
+      {
+        "iteration": 46,
+        "alpha": 0.1,
+        "construction_cost_ms": 14379.200663876803,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          81,
+          103,
+          713
+        ]
+      },
+      {
+        "iteration": 47,
+        "alpha": 0.3,
+        "construction_cost_ms": 14472.069777288807,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          103,
+          81,
+          713
+        ]
+      },
+      {
+        "iteration": 48,
+        "alpha": 0.05,
+        "construction_cost_ms": 13713.582746665234,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          713,
+          81,
+          284,
+          103
+        ]
+      },
+      {
+        "iteration": 49,
+        "alpha": 0.1,
+        "construction_cost_ms": 13280.63480605448,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          713,
+          81,
+          284,
+          103
+        ]
+      },
+      {
+        "iteration": 50,
+        "alpha": 0.3,
+        "construction_cost_ms": 14443.35619995241,
+        "local_search_cost_ms": 13072.73388398884,
+        "best_so_far_ms": 13072.73388398884,
+        "solution_node_ids": [
+          420,
+          284,
+          103,
+          81,
+          713
+        ]
+      }
+    ]
+  }
+}
