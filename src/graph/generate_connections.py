@@ -5,7 +5,6 @@ from scipy.spatial import cKDTree, ConvexHull, QhullError
 
 R = 6371.0  # Raio médio da Terra em km
 
-
 def calculate_haversine_matrix(lats, lons):
     """
     Calcula a matriz de distâncias par a par em quilômetros usando Haversine vetorizado.
@@ -25,7 +24,6 @@ def calculate_haversine_matrix(lats, lons):
 
     return 2.0 * R * np.arcsin(np.sqrt(a))
 
-
 def _latlon_to_cartesian_3d(lats: np.ndarray, lons: np.ndarray) -> np.ndarray:
     """Projeta coordenadas geográficas (graus) na esfera terrestre 3D em km."""
     lat_rad = np.radians(lats)
@@ -36,11 +34,9 @@ def _latlon_to_cartesian_3d(lats: np.ndarray, lons: np.ndarray) -> np.ndarray:
         R * np.sin(lat_rad),
     ])
 
-
 def _chord_to_haversine_km(chord_dist: np.ndarray) -> np.ndarray:
     """Converte distância euclidiana da corda 3D (em km) para distância geodésica na superfície."""
     return 2.0 * R * np.arcsin(np.clip(chord_dist / (2.0 * R), 0.0, 1.0))
-
 
 def calculate_max_diameter_km(lats: np.ndarray, lons: np.ndarray, coords_3d: np.ndarray) -> float:
     """
@@ -234,7 +230,6 @@ def save_graph(G, output_path):
         with open(output_path, "wb") as f:
             pickle.dump(G, f)
     else:
-        # GraphML não suporta tuplas (pos=(lon, lat)). Removemos na cópia de exportação.
         G_export = G.copy()
         for node in G_export.nodes:
             G_export.nodes[node].pop("pos", None)

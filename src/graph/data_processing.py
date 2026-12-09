@@ -31,10 +31,8 @@ def assign_spatial_clusters(df: pd.DataFrame, radius_meters: float = 30.0) -> pd
 
     R = 6371.0  # Raio da Terra em km
 
-    # 1. Trabalha apenas com os pares únicos (lat, lon)
     coords_df = df[["Latitude decimal", "Longitude decimal"]].drop_duplicates().reset_index(drop=True)
 
-    # 2. Projeta na esfera 3D em km
     lat_r = np.radians(coords_df["Latitude decimal"].values)
     lon_r = np.radians(coords_df["Longitude decimal"].values)
     coords_3d = np.column_stack([
@@ -43,7 +41,6 @@ def assign_spatial_clusters(df: pd.DataFrame, radius_meters: float = 30.0) -> pd
         R * np.sin(lat_r)
     ])
 
-    # 3. Encontra todos os vizinhos dentro do raio e cria os clusters (connected_components)
     tree = cKDTree(coords_3d)
     pairs = tree.query_pairs(r=radius_meters / 1000.0, output_type="ndarray")
     
@@ -53,7 +50,7 @@ def assign_spatial_clusters(df: pd.DataFrame, radius_meters: float = 30.0) -> pd
     
     coords_df["site_id"] = labels
     print(f"[Spatial Clustering] {n:,} coords exatas -> {n_sites:,} sites físicos (raio={radius_meters}m)")
-    # 4. Devolve o site_id para o DataFrame original
+
     return df.merge(coords_df, on=["Latitude decimal", "Longitude decimal"], how="left")
 
 def group_unique_station(df: pd.DataFrame):
@@ -95,7 +92,6 @@ def format_size(size_bytes: int) -> str:
             return f"{size_bytes:.2f} {unit}"
         size_bytes /= 1024.0
     return f"{size_bytes:.2f} TB"
-
 
 def export_distance_matrix(
     G: nx.Graph,

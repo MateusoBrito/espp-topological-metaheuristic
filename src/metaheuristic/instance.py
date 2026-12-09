@@ -6,7 +6,6 @@ from src.metaheuristic.evaluator import km_to_rtt_ms
 
 CENTRALITY_METRICS = ("betweenness", "degree", "closeness", "eigenvector")
 
-
 @dataclass
 class ProblemInstance:
     """Representa uma instância do problema da p-Mediana (Edge Server Placement)."""
