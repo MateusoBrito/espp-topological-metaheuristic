@@ -206,7 +206,7 @@ def plot_network_map(G: nx.Graph, output_path: str, title: str = "Topologia Waxm
         label=f"Torres ({n_nos:,})",
     )
 
-    ax.set_title(f"{title}\n({n_nos:,} nós | {G.number_of_edges():,} arestas)", pad=12)
+    ax.set_title(title, pad=12)
     ax.set_xlabel("Longitude")
     ax.set_ylabel("Latitude")
     ax.set_aspect("equal")
@@ -246,8 +246,7 @@ def plot_population_map(
         poly_alpha=0.92,
     )
 
-    n_mun = len(pop_by_cod)
-    ax.set_title(f"{title}\n({n_mun:,} municípios)", pad=12)
+    ax.set_title(title, pad=12)
     ax.set_xlabel("Longitude")
     ax.set_ylabel("Latitude")
     ax.set_aspect("equal")
@@ -289,8 +288,7 @@ def plot_demands_map(
         poly_alpha=0.92,
     )
 
-    n_mun = len(demand_by_cod)
-    ax.set_title(f"{title}\n({n_mun:,} municípios | {len(df_stations):,} torres)", pad=12)
+    ax.set_title(title, pad=12)
     ax.set_xlabel("Longitude")
     ax.set_ylabel("Latitude")
     ax.set_aspect("equal")
@@ -353,10 +351,7 @@ def plot_demands_and_connections_map(
         label=f"Torres ({n_nos:,})",
     )
 
-    ax.set_title(
-        f"{title}\n({n_nos:,} nós | {G.number_of_edges():,} arestas)",
-        pad=12,
-    )
+    ax.set_title(title, pad=12)
     ax.set_xlabel("Longitude")
     ax.set_ylabel("Latitude")
     ax.set_aspect("equal")

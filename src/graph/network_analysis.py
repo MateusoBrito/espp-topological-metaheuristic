@@ -3,15 +3,18 @@ from __future__ import annotations
 
 from pathlib import Path
 import matplotlib.pyplot as plt
-from matplotlib.collections import LineCollection
+from matplotlib.collections import LineCollection, PolyCollection
+from matplotlib.colors import LinearSegmentedColormap, LogNorm
 from matplotlib.ticker import NullFormatter, ScalarFormatter
 import networkx as nx
 import numpy as np
 import pandas as pd
 
 try:
+    from src.graph.plots import _extract_municipality_polygons, _load_ibge_geojson
     from src.utils.plot_style import NATURE_PALETTE, apply_nature_style, save_publication_figure
 except ImportError:
+    from graph.plots import _extract_municipality_polygons, _load_ibge_geojson
     from utils.plot_style import NATURE_PALETTE, apply_nature_style, save_publication_figure
 
 
@@ -246,27 +249,34 @@ def plot_centralities(
     df_centralidades: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """
-    Plota as 4 centralidades das estações em duas visões complementares:
-      1) Painel 2x2 com a CCDF de cada centralidade no estilo Nature (ccdf_centralidades_<uf>)
-      2) Painel 2x2 com a distribuição geográfica das centralidades (mapa_centralidades_<uf>)
+    Plota as 4 centralidades das estações em figuras individuais dentro de
+    `<report_dir>/centralidades/`:
+      - 4 CCDFs individuais: ccdf_<metrica>_<uf>.pdf
+      - 4 mapas espaciais individuais: mapa_<metrica>_<uf>.pdf
     """
-    if df_centralidades is None:
-        df_centralidades = compute_centralities(G)
-
     report_dir = Path(report_dir)
+    csv_path = report_dir / f"centralidades_{scope_tag}.csv"
+    if df_centralidades is None:
+        if csv_path.exists():
+            print(f"[Network Analysis] Lendo centralidades já calculadas de: {csv_path}")
+            df_centralidades = pd.read_csv(csv_path)
+        else:
+            df_centralidades = compute_centralities(G)
+
+    cent_dir = report_dir / "centralidades"
+    cent_dir.mkdir(parents=True, exist_ok=True)
     apply_nature_style()
 
     metricas = [
-        ("centralidade_grau", "Centralidade por Grau", r"$P(C_D \geq c)$", False, "{:.3f}", "upper right"),
-        ("centralidade_closeness", "Centralidade por Proximidade (Closeness)", r"$P(C_C \geq c)$", False, "{:.4f}", "lower left"),
-        ("centralidade_betweeness", "Centralidade por passagem (Betweeness)", r"$P(C_B \geq c)$", True, "{:.3f}", "upper right"),
-        ("centralidade_autovetor", "Centralidade por Autovetor", r"$P(C_E \geq c)$", True, "{:.3f}", "lower left"),
+        ("centralidade_grau", "grau", "Centralidade de Grau", r"$P(C_D \geq c)$", False, "{:.3f}", "upper right"),
+        ("centralidade_closeness", "proximidade", "Centralidade de Proximidade", r"$P(C_C \geq c)$", False, "{:.4f}", "lower left"),
+        ("centralidade_betweeness", "intermediacao", "Centralidade de Intermediação", r"$P(C_B \geq c)$", True, "{:.3f}", "upper right"),
+        ("centralidade_autovetor", "autovetor", "Centralidade de Autovetor", r"$P(C_E \geq c)$", True, "{:.3f}", "lower left"),
     ]
 
-    # --- 1. Painel 2x2 de CCDFs das Centralidades ---
-    fig_ccdf, axes_ccdf = plt.subplots(2, 2, figsize=(19, 14))
-    panel_letters = ["a", "b", "c", "d"]
-    for ax, letter, (col, nome, ylabel, use_log_y, fmt, leg_loc) in zip(axes_ccdf.flat, panel_letters, metricas):
+    # --- 1. CCDFs individuais das 4 Centralidades ---
+    for col, slug, nome, ylabel, use_log_y, fmt, leg_loc in metricas:
+        fig_ccdf, ax = plt.subplots(figsize=(9.5, 6.8))
         vals = df_centralidades[col].values.astype(float)
         _draw_nature_ccdf(
             ax,
@@ -283,61 +293,81 @@ def plot_centralities(
             ax.set_ylim(-0.02, 1.03)
         ax.set_xlabel(nome)
         ax.set_ylabel(ylabel)
-        ax.set_title(f"{letter}   {nome}", loc="left", pad=10)
 
-    fig_ccdf.suptitle(f"Distribuição das Centralidades ({scope_label})", y=0.98)
-    fig_ccdf.tight_layout(rect=[0, 0, 1, 0.95], pad=1.8)
-    _save_figure(fig_ccdf, report_dir / f"ccdf_centralidades_{scope_tag}.png")
+        fig_ccdf.tight_layout()
+        _save_figure(fig_ccdf, cent_dir / f"ccdf_{slug}_{scope_tag}.png")
 
-    # --- 2. Painel 2x2 Espacial (Mapa Geográfico colorido por Centralidade) ---
-    apply_nature_style()
-    fig_map, axes_map = plt.subplots(2, 2, figsize=(20, 18))
-
+    # --- 2. Mapas espaciais individuais das 4 Centralidades (mesmo estilo de mapa_cobertura_servidores) ---
     pos = {n: (float(d["longitude"]), float(d["latitude"])) for n, d in G.nodes(data=True)}
     segs = [[pos[u], pos[v]] for u, v in G.edges()]
-    is_large = G.number_of_nodes() > 5000
-    node_size = 4 if is_large else 28
-    edge_alpha = 0.06 if is_large else 0.16
+    polys = _extract_municipality_polygons(_load_ibge_geojson(), uf_filter=scope_tag.upper())
+    rings = [ring for _, ring in polys]
 
-    for ax, letter, (col, nome, _, _, _, _) in zip(axes_map.flat, panel_letters, metricas):
+    # Gradiente sequencial inspirado na paleta Nature (NPG): azul-índigo -> teal -> âmbar -> vermelho-coral
+    nature_cmap = LinearSegmentedColormap.from_list(
+        "nature_seq",
+        ["#3C5488", "#00A087", "#D9822B", "#D62728"],
+    )
+
+    is_large = G.number_of_nodes() > 5000
+    node_size = 5 if is_large else 24
+    edge_width = 0.26 if is_large else 0.85
+    edge_alpha = 0.22 if is_large else 0.38
+
+    for col, slug, nome, _, _, _, _ in metricas:
+        fig_map, ax = plt.subplots(figsize=(11, 10.5))
+        if rings:
+            ax.add_collection(
+                PolyCollection(
+                    rings,
+                    facecolors="#F7F8FA",
+                    edgecolors="#D0D7DE",
+                    linewidths=0.22 if len(rings) > 200 else 0.45,
+                    zorder=0,
+                    rasterized=True,
+                )
+            )
         ax.add_collection(
-            LineCollection(segs, colors="#9AA5B1", linewidths=0.35, alpha=edge_alpha, zorder=1, rasterized=True)
+            LineCollection(segs, colors="#8C96A0", linewidths=edge_width, alpha=edge_alpha, zorder=1, rasterized=True)
         )
         df_ord = df_centralidades.sort_values(by=col, ascending=True)
         sc = ax.scatter(
             df_ord["longitude"],
             df_ord["latitude"],
             c=df_ord[col],
-            cmap="viridis",
+            cmap=nature_cmap,
             s=node_size,
-            alpha=0.92,
+            alpha=0.84 if is_large else 0.90,
+            linewidths=0,
             zorder=3,
             rasterized=True,
         )
-        cbar = fig_map.colorbar(sc, ax=ax, fraction=0.04, pad=0.03)
+        cbar = fig_map.colorbar(sc, ax=ax, fraction=0.036, pad=0.03, shrink=0.78)
         cbar.outline.set_visible(False)
-        cbar.ax.tick_params(labelsize=18)
+        cbar.set_label(nome)
 
-        ax.set_title(f"{letter}   {nome}", loc="left", pad=10)
-        ax.set_xlabel("Longitude")
-        ax.set_ylabel("Latitude")
+        ax.set_xlabel("Longitude (°)")
+        ax.set_ylabel("Latitude (°)")
         ax.set_aspect("equal")
+        ax.autoscale_view()
+        ax.margins(0.04)
 
-    fig_map.suptitle(f"Distribuição Espacial das Centralidades ({scope_label})", y=0.98)
-    fig_map.tight_layout(rect=[0, 0, 1, 0.95], pad=1.8)
-    _save_figure(fig_map, report_dir / f"mapa_centralidades_{scope_tag}.png")
+        fig_map.tight_layout()
+        _save_figure(fig_map, cent_dir / f"mapa_{slug}_{scope_tag}.png")
 
     return df_centralidades
 
 def plot_assortativity(
     G: nx.Graph,
     output_path: str | Path,
-    title: str = "Assortatividade e Correlação de Grau",
+    matrix_output_path: str | Path | None = None,
+    title: str = "Correlação de Vizinhança",
+    matrix_title: str = "Matriz de Correlação de Grau",
 ) -> None:
     """
-    Plota a análise de assortatividade de grau em dois painéis estilo Nature/Barabási:
-      a) Grau médio dos vizinhos k_nn(k) em log-log (log-binning + IC 95%, ajuste ~ k^mu e linha neutra <k²>/<k>)
-      b) Matriz de probabilidade conjunta de graus nas extremidades das arestas (e_{k1, k2})
+    Gera dois gráficos separados de assortatividade de grau no estilo Nature/Barabási:
+      1) Correlação de vizinhança k_nn(k) em log-log (log-binning sem IC, ajuste ~ k^mu sobre os log-bins e rede neutra <k²>/<k>)
+      2) Matriz de probabilidade conjunta de graus e_{k1, k2} em bins logarítmicos (pcolormesh log-log)
     """
     if G.number_of_edges() == 0:
         print("[Network Analysis] Aviso: Grafo sem arestas para cálculo de assortatividade.")
@@ -356,56 +386,35 @@ def plot_assortativity(
     ks = ks[valid]
     knns = knns[valid]
 
-    # 1. Log-binning com intervalo de confiança de 95% (erro padrão da média em cada bin)
+    # 1. Log-binning (média empírica por faixa logarítmica, sem faixa de IC)
     k_min, k_max = float(ks.min()), float(ks.max())
     bins = np.logspace(np.log10(k_min), np.log10(k_max), 11)
-    bin_k, bin_knn, bin_ci_low, bin_ci_high = [], [], [], []
+    bin_k, bin_knn = [], []
     for i in range(len(bins) - 1):
         if i == len(bins) - 2:
             mask = (ks >= bins[i]) & (ks <= bins[i + 1])
         else:
             mask = (ks >= bins[i]) & (ks < bins[i + 1])
-        cnt = int(mask.sum())
-        if cnt > 0:
-            mean_val = float(knns[mask].mean())
-            se_val = float(knns[mask].std(ddof=1) / np.sqrt(cnt)) if cnt > 1 else 0.0
+        if np.any(mask):
             bin_k.append(float(ks[mask].mean()))
-            bin_knn.append(mean_val)
-            bin_ci_low.append(max(mean_val - 1.96 * se_val, mean_val * 0.2))
-            bin_ci_high.append(mean_val + 1.96 * se_val)
+            bin_knn.append(float(knns[mask].mean()))
 
     bin_k_arr = np.asarray(bin_k)
     bin_knn_arr = np.asarray(bin_knn)
-    ci_low_arr = np.asarray(bin_ci_low)
-    ci_high_arr = np.asarray(bin_ci_high)
 
-    # 2. Ajuste em lei de potência k_nn(k) = a * k^mu sobre as médias por grau k
-    unique_k = np.unique(ks)
-    mean_knn_k = np.array([knns[ks == k].mean() for k in unique_k])
-    if len(unique_k) >= 2:
-        mu, log_a = np.polyfit(np.log10(unique_k), np.log10(mean_knn_k), 1)
+    # 2. Ajuste em lei de potência k_nn(k) = a * k^mu sobre os log-bins (mais estável em graus altos)
+    if len(bin_k_arr) >= 2:
+        mu, log_a = np.polyfit(np.log10(bin_k_arr), np.log10(bin_knn_arr), 1)
     else:
-        mu, log_a = 0.0, float(np.log10(mean_knn_k[0]))
+        mu, log_a = 0.0, float(np.log10(bin_knn_arr[0]))
     k_fit = np.logspace(np.log10(k_min), np.log10(k_max), 100)
     knn_fit = (10.0 ** log_a) * (k_fit ** mu)
 
     # 3. Expectativa analítica de rede neutra (modelo de configuração: <k²>/<k>)
     knn_neutro = float(np.mean(ks ** 2) / np.mean(ks))
 
-    # 4. Matriz simétrica de correlação conjunta e_{k1, k2}
-    k_max_int = int(k_max)
-    n_bins_mat = min(20, max(5, k_max_int))
-    edges_mat = np.linspace(0.5, k_max_int + 0.5, n_bins_mat + 1)
-    u_degs = [G.degree(u) for u, v in G.edges()]
-    v_degs = [G.degree(v) for u, v in G.edges()]
-    all_k1 = np.asarray(u_degs + v_degs, dtype=float)
-    all_k2 = np.asarray(v_degs + u_degs, dtype=float)
-    hist_2d, _, _ = np.histogram2d(all_k1, all_k2, bins=[edges_mat, edges_mat])
-    e_ij = hist_2d / hist_2d.sum() if hist_2d.sum() > 0 else hist_2d
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(19, 7.8))
-
-    # --- Painel a: Correlação k_nn(k) em escala log-log ---
+    # --- Figura 1: Correlação de Vizinhança k_nn(k) em log-log ---
+    fig1, ax1 = plt.subplots(figsize=(9.5, 7.2))
     is_large = len(ks) > 5000
     ax1.scatter(
         ks,
@@ -417,15 +426,6 @@ def plot_assortativity(
         rasterized=True,
         label="Estações",
     )
-    ax1.fill_between(
-        bin_k_arr,
-        ci_low_arr,
-        ci_high_arr,
-        color=NATURE_PALETTE["blue"],
-        alpha=0.18,
-        linewidth=0,
-        zorder=2,
-    )
     ax1.plot(
         bin_k_arr,
         bin_knn_arr,
@@ -434,7 +434,7 @@ def plot_assortativity(
         marker="o",
         markersize=6.5,
         zorder=4,
-        label="Média log-bin (IC 95%)",
+        label="Média log-bin",
     )
     ax1.plot(
         k_fit,
@@ -443,7 +443,7 @@ def plot_assortativity(
         linestyle="-.",
         linewidth=2.2,
         zorder=5,
-        label=rf"Ajuste $\sim k^{{{mu:.2f}}}$ ($r = {r_deg:.2f}$)",
+        label=rf"Ajuste $\sim k^{{{mu:.2f}}}$ ($r = {r_deg:.3f}$)",
     )
     ax1.axhline(
         knn_neutro,
@@ -456,7 +456,7 @@ def plot_assortativity(
     )
     ax1.set_xscale("log")
     ax1.set_yscale("log")
-    # Mantém rótulos numéricos limpos no eixo Y quando o intervalo cobre poucas ordens de grandeza
+
     y_ticks_candidates = np.array([1, 2, 5, 10, 20, 50, 100, 200, 500, 1000], dtype=float)
     y_lo, y_hi = float(knns.min()) * 0.75, max(float(knns.max()), knn_neutro) * 1.25
     ax1.set_ylim(y_lo, y_hi)
@@ -468,40 +468,61 @@ def plot_assortativity(
 
     ax1.set_xlabel("Grau da estação (k)")
     ax1.set_ylabel(r"Grau médio dos vizinhos $k_{nn}(k)$")
-    ax1.set_title("a   Correlação de Vizinhança", loc="left", pad=12)
-    leg = ax1.legend(loc="lower right", frameon=True, fontsize=17)
+    ax1.set_title(title, pad=12)
+    leg = ax1.legend(loc="lower right", frameon=True)
     leg.get_frame().set_facecolor("white")
     leg.get_frame().set_alpha(0.88)
     leg.get_frame().set_edgecolor("none")
 
-    # --- Painel b: Matriz conjunta e_{k1, k2} ---
-    im = ax2.imshow(
-        e_ij,
-        origin="lower",
-        extent=[0.5, k_max_int + 0.5, 0.5, k_max_int + 0.5],
+    fig1.tight_layout()
+    _save_figure(fig1, output_path)
+
+    # --- Figura 2: Matriz simétrica de correlação conjunta e_{k1, k2} (bins logarítmicos) ---
+    out_p = Path(output_path)
+    mat_path = Path(matrix_output_path) if matrix_output_path is not None else out_p.with_name(f"matriz_{out_p.name}")
+
+    n_bins_mat = 16
+    edges_mat = np.logspace(np.log10(k_min), np.log10(k_max * 1.001), n_bins_mat + 1)
+    u_degs = [G.degree(u) for u, v in G.edges()]
+    v_degs = [G.degree(v) for u, v in G.edges()]
+    all_k1 = np.asarray(u_degs + v_degs, dtype=float)
+    all_k2 = np.asarray(v_degs + u_degs, dtype=float)
+    hist_2d, _, _ = np.histogram2d(all_k1, all_k2, bins=[edges_mat, edges_mat])
+    e_ij = hist_2d / hist_2d.sum() if hist_2d.sum() > 0 else hist_2d
+
+    fig2, ax2 = plt.subplots(figsize=(9.2, 7.8))
+    e_masked = np.ma.masked_less_equal(e_ij.T, 0.0)
+    pos_vals = e_ij[e_ij > 0]
+    norm = LogNorm(vmin=max(float(pos_vals.min()), 1e-5), vmax=float(pos_vals.max())) if pos_vals.size > 0 else None
+    im = ax2.pcolormesh(
+        edges_mat,
+        edges_mat,
+        e_masked,
         cmap="Blues",
-        aspect="equal",
-        interpolation="nearest",
+        norm=norm,
+        shading="flat",
     )
     ax2.plot(
-        [0.5, k_max_int + 0.5],
-        [0.5, k_max_int + 0.5],
+        [edges_mat[0], edges_mat[-1]],
+        [edges_mat[0], edges_mat[-1]],
         color=NATURE_PALETTE["red_ref"],
         linestyle="--",
-        linewidth=1.4,
-        alpha=0.75,
+        linewidth=1.5,
+        alpha=0.8,
     )
-    cbar = fig.colorbar(im, ax=ax2, fraction=0.046, pad=0.04)
+    ax2.set_xscale("log")
+    ax2.set_yscale("log")
+    ax2.set_aspect("equal")
+
+    cbar = fig2.colorbar(im, ax=ax2, fraction=0.046, pad=0.04)
     cbar.outline.set_visible(False)
-    cbar.ax.tick_params(labelsize=18)
     cbar.set_label(r"Probabilidade $e_{k_1, k_2}$")
     ax2.set_xlabel(r"Grau $k_2$")
     ax2.set_ylabel(r"Grau $k_1$")
-    ax2.set_title(r"b   Matriz de Correlação ($e_{k_1, k_2}$)", loc="left", pad=12)
+    ax2.set_title(matrix_title, pad=12)
 
-    fig.suptitle(f"{title} — r = {r_deg:.3f}", y=0.97)
-    fig.tight_layout(rect=[0, 0, 1, 0.93], pad=1.8)
-    _save_figure(fig, output_path)
+    fig2.tight_layout()
+    _save_figure(fig2, mat_path)
 
 
 # ------------------------------------------------------------------------------
@@ -529,6 +550,12 @@ def generate_network_analysis_plots(
     df_centralidades.to_csv(csv_path, index=False)
     print(f"[Network Analysis] Tabela de centralidades salva em: {csv_path}")
 
-    plot_assortativity(G,output_path=report_dir / f"assortatividade_{scope_tag}.png",title=f"Assortatividade de Grau ({scope_label})",)
+    plot_assortativity(
+        G,
+        output_path=report_dir / f"assortatividade_{scope_tag}.png",
+        matrix_output_path=report_dir / f"matriz_correlacao_{scope_tag}.png",
+        title="Correlação de Vizinhança",
+        matrix_title="Matriz de Correlação",
+    )
 
     return df_centralidades
