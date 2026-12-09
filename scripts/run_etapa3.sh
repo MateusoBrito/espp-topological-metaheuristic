@@ -19,7 +19,7 @@ UF_LOWER=$(echo "$UF" | tr '[:upper:]' '[:lower:]')
 # Parâmetros fixos para todas as 50 execuções
 LOAD_FACTOR=1.0
 TAU=0.20
-GRASP_MAX=50
+GRASP_MAX=25
 ALPHAS=(0.05 0.1 0.2 0.3 0.5)
 LOCAL_SEARCH="first"
 BIAS_EXPONENT=1.0
